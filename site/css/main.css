@@ -1,0 +1,1001 @@
+/*
+ * Contents: variables, base, shared pieces, landing, sticky header, about,
+ * resume, work, footer, reduced motion.
+ *
+ * Animation rule of thumb: only animate `transform` and `opacity`, because the
+ * browser can do those without recalculating the layout. The photo tiles are
+ * the one deliberate exception; see the comment there.
+ */
+
+:root {
+  --sans: Helvetica, Arial, sans-serif;
+  --serif: Garamond, serif;
+
+  --ink: #333;
+  --ink-soft: #555;
+  --paper: #eee;
+  --paper-edge: #bdbdbd;
+  --grey: #e0e0e0;
+  --night: #212121;
+
+  --page-width: min(1024px, 85vw);
+  --sticky-header-height: 70px;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--sans);
+  /* keeps headings clear of the sticky header after a menu click */
+  scroll-padding-top: calc(var(--sticky-header-height) - 20px);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid #558fc4;
+  outline-offset: 3px;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.icon-sprite {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  padding: 10px 20px;
+  background: #fff;
+  color: var(--ink);
+
+  &:not(:focus) {
+    transform: translateY(-100%);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Opaque on purpose: the sections slide over the fixed landing photo. */
+.section--light {
+  background: radial-gradient(var(--paper), var(--paper), var(--paper), var(--paper-edge));
+}
+
+.section--dark {
+  background: var(--night);
+  color: #fff;
+}
+
+.section__heading {
+  width: var(--page-width);
+  margin: 27px 0 0;
+  padding: 50px 0 42px;
+  font-size: 2.5em;
+  font-weight: 100;
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  text-align: center;
+
+  /* short line under the heading */
+  background: linear-gradient(#999, #999) center bottom / min(576px, 60%) 1px no-repeat;
+}
+
+.menu {
+  ul {
+    display: flex;
+    gap: 30px;
+  }
+
+  a {
+    display: block;
+    padding: 5px 10px;
+    color: inherit;
+    font-weight: 100;
+    font-variant: small-caps;
+    letter-spacing: 3px;
+    text-decoration: none;
+    transition: background-color 500ms ease-in-out;
+
+    &:hover {
+      background-color: var(--menu-hover);
+    }
+  }
+}
+
+.button {
+  display: inline-block;
+  padding: 5px 10px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--sans);
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: background-color 300ms ease, color 300ms ease;
+
+  &:hover {
+    background-color: var(--ink);
+    color: #fff;
+  }
+}
+
+/* ---------- Landing ---------- */
+
+.landing {
+  --menu-hover: #00213c;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  color: #fff;
+  text-align: center;
+}
+
+/*
+ * The photo stays put while the page scrolls over it. A fixed element gets its
+ * own layer; `background-attachment: fixed` repaints on every scrolled frame.
+ */
+.landing__photo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  object-fit: cover;
+}
+
+.landing__logo {
+  position: absolute;
+  top: 25px;
+  left: 50px;
+  animation: fade-in 1000ms 500ms ease-in-out backwards;
+
+  img {
+    transition: transform 700ms ease-in-out;
+  }
+
+  &:hover img {
+    transform: rotate(360deg) scale(2);
+  }
+}
+
+.landing__menu {
+  position: absolute;
+  top: 30px;
+  right: 60px;
+}
+
+.landing__name {
+  max-width: 85vw;
+  margin: 0;
+  padding: 43px 0;
+  font-size: 4em;
+  font-weight: 100;
+  font-variant: small-caps;
+  letter-spacing: 4px;
+  animation: landing-name 900ms 500ms ease-in-out backwards;
+}
+
+.landing__line {
+  width: 30vw;
+  margin: -12px 0 8px;
+  border: 0;
+  border-top: 1px solid;
+  animation: landing-line 900ms 500ms ease-in-out backwards;
+}
+
+.landing__claim {
+  max-width: 85vw;
+  font-weight: 100;
+  font-variant: small-caps;
+  letter-spacing: 3px;
+  animation: landing-claim 900ms 500ms ease-in-out backwards;
+}
+
+.landing__arrow {
+  position: absolute;
+  bottom: 25px;
+  padding: 10px;
+  color: inherit;
+  font-size: 2.5em;
+  line-height: 0;
+
+  .icon {
+    transition: transform 500ms ease-in-out, opacity 500ms ease-in-out;
+  }
+
+  &:hover .icon {
+    opacity: 0.7;
+    transform: translateY(5px) scale(0.8);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes landing-name {
+  from { opacity: 0; transform: translateY(-50px); }
+}
+
+@keyframes landing-line {
+  from { opacity: 0; transform: scaleX(0); }
+}
+
+@keyframes landing-claim {
+  from { opacity: 0; transform: translateY(50px); }
+}
+
+/* ---------- Sticky header and back-to-top button ---------- */
+
+.sticky-header {
+  --menu-hover: #558fc4;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--sticky-header-height);
+  background-color: rgb(224 224 224 / 0.95);
+  /* `visibility` takes the hidden links out of the tab order */
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition: transform 700ms ease-in-out, visibility 700ms;
+
+  &.is-active {
+    visibility: visible;
+    transform: none;
+  }
+}
+
+/* The link stays still and only the image rolls away, so the hover holds. */
+.sticky-header__logo {
+  position: absolute;
+  left: 50px;
+
+  img {
+    transition: transform 2000ms ease-in-out;
+  }
+
+  &:hover img {
+    transform: translateX(-140px) rotate(-720deg);
+  }
+}
+
+.back-to-top {
+  position: fixed;
+  right: 40px;
+  bottom: 50px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 2px solid var(--ink-soft);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 24px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 700ms ease-in-out, visibility 700ms;
+
+  &.is-active {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* ---------- About ---------- */
+
+.intro {
+  width: var(--page-width);
+  margin: 88px 0 58px;
+  padding: 30px 0;
+  border: solid #999;
+  border-width: 1px 0;
+  color: var(--ink-soft);
+  font-size: clamp(20px, 2.2vw + 8px, 28px);
+  font-weight: 100;
+  letter-spacing: 1px;
+
+  p {
+    margin: 0;
+
+    + p {
+      margin-top: 1.2em;
+    }
+  }
+}
+
+.banner {
+  width: var(--page-width);
+  margin: 30px 0;
+  padding: 5px;
+  background-color: var(--ink);
+  color: #fff;
+  font-size: 1.5em;
+  font-weight: 100;
+  letter-spacing: 1px;
+}
+
+.bio {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  width: var(--page-width);
+  margin: 35px 0 50px;
+  padding: 15px;
+  position: relative;
+  isolation: isolate;
+
+  /* white panel behind the text; fading it avoids repainting the whole block */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 500ms ease-in-out;
+  }
+
+  &:hover {
+    &::before {
+      opacity: 1;
+    }
+
+    .bio__portrait-front {
+      opacity: 0;
+    }
+  }
+}
+
+/* Two photos on top of each other; hovering fades the front one out. */
+.bio__portrait {
+  display: grid;
+  flex: 0 0 275px;
+
+  img {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.bio__portrait-front {
+  transition: opacity 500ms ease-in-out;
+}
+
+.bio__text {
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 28px;
+
+  p {
+    margin: 0;
+
+    + p {
+      margin-top: 22px;
+    }
+  }
+}
+
+/*
+ * Photo tiles: the open tile takes two shares of the row, the others one.
+ *
+ * Growing a tile does need layout on each frame, so everything inside has a
+ * fixed size (--open, the width of an open tile). The photo and the text are
+ * only uncovered, never resized or re-wrapped, and `contain` keeps the work
+ * inside the tile.
+ */
+.tiles {
+  --gap: 10px;
+  --open: calc((100cqw - 4 * var(--gap)) / 3);
+
+  container-type: inline-size;
+  display: flex;
+  gap: var(--gap);
+  width: calc(var(--page-width) - 10px);
+  margin: 50px 0 90px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  justify-content: center;
+  height: 300px;
+  overflow: hidden;
+  contain: strict;
+  color: #fff;
+  text-align: center;
+  transition: flex-grow 500ms ease-in-out;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+
+  /* dark veil between the photo and the text */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    opacity: 0;
+    transition: opacity 500ms ease-in-out;
+  }
+}
+
+.tile__photo {
+  width: var(--open);
+  height: 300px;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.tile__icon {
+  z-index: 2;
+  place-self: center;
+  width: 46px;
+  height: 46px;
+  transition: opacity 500ms ease;
+}
+
+.tile__text {
+  z-index: 2;
+  width: var(--open);
+  padding: 30px 20px 0;
+  opacity: 0;
+  transform: translateY(-150px);
+  transition: opacity 500ms ease, transform 500ms ease;
+
+  h4 {
+    margin: 32px 0 0;
+    font-size: 1.5em;
+    font-weight: 100;
+    font-variant: small-caps;
+    letter-spacing: 2px;
+
+    /* divider */
+    &::after {
+      content: "";
+      display: block;
+      width: 60%;
+      height: 1px;
+      margin: 8px auto;
+      background: currentColor;
+      transform: scaleX(0);
+      transition: transform 500ms ease;
+    }
+  }
+
+  p {
+    margin: 16px 0;
+    font-family: var(--serif);
+    line-height: 26px;
+  }
+}
+
+@media (hover: hover) and (min-width: 900px) {
+  .tile:is(:hover, :focus-visible) {
+    flex-grow: 2;
+
+    &::before {
+      opacity: 0.6;
+    }
+
+    .tile__icon {
+      opacity: 0;
+    }
+
+    .tile__text {
+      opacity: 1;
+      transform: none;
+      transition-delay: 300ms;
+    }
+
+    h4::after {
+      transform: none;
+      transition-delay: 500ms;
+    }
+  }
+}
+
+/* No hover, or no room to expand: stack the tiles and show the text. */
+@media (hover: none), (max-width: 899px) {
+  .tiles {
+    flex-direction: column;
+  }
+
+  .tile {
+    flex: none;
+    grid-template-columns: 1fr;
+    height: auto;
+    contain: none;
+
+    &::before {
+      opacity: 0.6;
+    }
+  }
+
+  .tile__photo {
+    position: absolute;
+    inset: 0;
+    grid-area: auto;
+    width: 100%;
+    height: 100%;
+    will-change: auto;
+  }
+
+  .tile__icon {
+    place-self: start center;
+    width: 32px;
+    height: 32px;
+    margin-top: 24px;
+  }
+
+  .tile__text {
+    justify-self: center;
+    width: auto;
+    max-width: 560px;
+    padding-bottom: 14px;
+    opacity: 1;
+    transform: none;
+
+    h4::after {
+      transform: none;
+    }
+  }
+}
+
+/* ---------- Resume ---------- */
+
+.cv-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: var(--page-width);
+  margin: 30px 0 22px;
+  padding: 5px 10px;
+  background-color: #fff;
+  color: var(--ink);
+  letter-spacing: 1.5px;
+  line-height: 26px;
+  text-align: center;
+
+  .icon {
+    flex: none;
+  }
+
+  a {
+    color: #616161;
+  }
+}
+
+.resume-block {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  width: var(--page-width);
+  padding: 34px 15px;
+  letter-spacing: 1.5px;
+
+  /* short line between blocks */
+  background: linear-gradient(#999, #999) center top / min(576px, 60%) 1px no-repeat;
+
+  > h3 {
+    margin: 0;
+    font-size: 1.17em;
+    font-variant: small-caps;
+    letter-spacing: 2px;
+  }
+
+  &:last-child {
+    margin-bottom: 40px;
+  }
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  align-items: center;
+  gap: 20px;
+  min-height: 39px;
+}
+
+.skill__name {
+  transform-origin: left;
+  transition: transform 400ms ease;
+
+  .skill:hover & {
+    transform: translateX(15px) scale(1.08);
+  }
+}
+
+.skill__level {
+  padding: 3px 8px;
+  color: var(--night);
+  transition: opacity 700ms ease, transform 700ms ease;
+
+  &[data-level="3"] { width: 100%; background: #bcbcbc; }
+  &[data-level="2"] { width: 83%; background: #a0a0a0; }
+  &[data-level="1"] { width: 67%; background: #8c8c8c; }
+
+  .is-waiting & {
+    opacity: 0;
+    transform: translateX(-250px);
+  }
+
+  /* one after another */
+  .skill:nth-child(3n + 2) & { transition-delay: 100ms; }
+  .skill:nth-child(3n) & { transition-delay: 200ms; }
+}
+
+.entry {
+  color: #9e9e9e;
+  font-family: var(--serif);
+  line-height: 26px;
+
+  + .entry {
+    margin-top: 42px;
+  }
+
+  h4 {
+    margin: 0;
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 1em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 12px 0;
+  }
+
+  > ul:not([class]) {
+    padding-left: 40px;
+    list-style: circle;
+  }
+}
+
+.entry__meta {
+  font-style: italic;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  font-weight: bold;
+}
+
+.courses {
+  margin-top: 12px;
+
+  li {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .entry__meta {
+    flex: 0 0 6em;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Work ---------- */
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 60px 20px;
+  width: calc(var(--page-width) - 20px);
+  margin: 38px 0 120px;
+}
+
+.project {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  background-color: #000;
+  text-align: center;
+}
+
+.project__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.project__name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 20px;
+  color: #fff;
+  font-size: 2em;
+  font-weight: 100;
+  font-variant: small-caps;
+  letter-spacing: 2px;
+  text-shadow: 0 0 7px var(--ink);
+}
+
+/* Covers the photo and the name when the card is hovered or focused. */
+.project__details {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 30px;
+  background-color: var(--grey);
+  font-family: var(--serif);
+  line-height: 22px;
+  opacity: 0;
+  transition: opacity 400ms ease;
+
+  p {
+    margin: 0;
+  }
+
+  > * {
+    transform: translateY(-60px);
+    transition: transform 500ms ease, background-color 300ms ease, color 300ms ease;
+  }
+}
+
+.project__source {
+  color: var(--ink);
+  font-size: 2.5em;
+  line-height: 0;
+
+  .project__details > & {
+    transform: scale(0);
+  }
+}
+
+.project:is(:hover, :focus-within) {
+  .project__details {
+    opacity: 1;
+
+    > * {
+      transform: none;
+    }
+  }
+}
+
+@media (max-width: 899px) {
+  .projects {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .projects {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* No hover: photo and name on top, details always visible below. */
+@media (hover: none) {
+  .project {
+    display: grid;
+    grid-template-rows: 180px 1fr;
+    height: auto;
+  }
+
+  .project__photo,
+  .project__name {
+    position: static;
+    grid-area: 1 / 1;
+    min-height: 0;
+  }
+
+  .project__name {
+    position: relative;
+  }
+
+  .project .project__details {
+    position: static;
+    padding: 24px 20px;
+    opacity: 1;
+
+    > * {
+      transform: none;
+    }
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 10vw 50px;
+  background-color: #424242;
+  color: var(--grey);
+  font-weight: 100;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 36px;
+  margin: 8px 0;
+  padding: 24px 10px;
+  border: solid #999;
+  border-width: 1px 0;
+  font-size: 2em;
+
+  a {
+    display: block;
+    color: inherit;
+    line-height: 0;
+    transition: opacity 300ms ease;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+.footer__copyright {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 899px) {
+  .bio {
+    flex-direction: column;
+  }
+
+  .bio__portrait {
+    flex-basis: auto;
+    width: min(275px, 100%);
+  }
+
+  .resume-block {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .menu {
+    ul {
+      gap: 4px;
+    }
+
+    a {
+      padding: 8px;
+      letter-spacing: 1px;
+    }
+  }
+
+  .landing__logo {
+    left: 24px;
+  }
+
+  .landing__menu {
+    top: 24px;
+    right: 16px;
+  }
+
+  .landing__name {
+    font-size: 3em;
+  }
+
+  .sticky-header__logo {
+    display: none;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 20px;
+  }
+
+  /* leaves room for the back-to-top button */
+  .footer {
+    padding-bottom: 80px;
+  }
+
+  .footer__links {
+    gap: 20px;
+    font-size: 1.6em;
+  }
+
+  .skill {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .entry,
+  .bio__text {
+    letter-spacing: normal;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
